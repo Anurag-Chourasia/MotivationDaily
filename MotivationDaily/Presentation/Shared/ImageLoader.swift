@@ -179,7 +179,7 @@ actor ImageLoader: ImageLoading {
     }
 
     private static func makePlaceholderImage() -> UIImage {
-        let size = CGSize(width: 900, height: 1600)
+        let size = CGSize(width: CGFloat(900), height: CGFloat(1600))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let renderer = UIGraphicsImageRenderer(size: size, format: format)

@@ -77,7 +77,9 @@ struct FavoritesView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     let container = AppContainer.preview
     FavoritesView(quoteVM: container.makeQuoteViewModel())
 }
+#endif

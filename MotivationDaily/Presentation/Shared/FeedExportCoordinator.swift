@@ -28,7 +28,7 @@ final class FeedExportCoordinator {
     }
 
     func fallbackImageDataForUITest() -> Data? {
-        let size = CGSize(width: 300, height: 600)
+        let size = CGSize(width: CGFloat(300), height: CGFloat(600))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let renderer = UIGraphicsImageRenderer(size: size, format: format)

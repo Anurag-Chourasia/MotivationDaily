@@ -47,16 +47,22 @@ extension HomeView {
     @ViewBuilder
     var userSettingsSheetContent: some View {
         UserSettingsSheet(
+            session: sessionManager,
             user: resolvedUser,
             isLoading: sessionManager?.isLoading ?? false,
             aboutConfiguration: UserSettingsAboutConfiguration(
                 appName: String(\MotivationStrings.motivationAppName), version: AppRuntime.version,
                 build: AppRuntime.build, disclaimerTitle: String(\MotivationStrings.profileDisclaimer),
-                disclaimerText: String(\MotivationStrings.aboutDisclaimer)
+                disclaimerText: String(\MotivationStrings.aboutDisclaimer),
+                githubReadmeURL: URL(string: "https://github.com/Anurag-Chourasia/MotivationDaily#readme")
             ),
             currentAppScheme: "motivationdaily",
             onSaveProfile: { email, first, last, phone in
-                Task { await sessionManager?.updateProfile(email: email, firstName: first, lastName: last, phone: phone) }
+                Task {
+                    await sessionManager?.updateProfile(
+                        email: email, firstName: first, lastName: last, phone: phone
+                    )
+                }
             },
             onSendOTP: { try await sessionManager?.sendPasswordResetOTP() },
             onChangePassword: { current, new, otp in
@@ -67,9 +73,14 @@ extension HomeView {
             onUpdatePassword: { await sessionManager?.updatePassword($0) },
             onSignOut: { Task { await sessionManager?.signOut(); showUserSettings = false } },
             onDeleteAccount: {
-                Task { quoteVM.clearAllFavorites(); await sessionManager?.deleteAccount(); showUserSettings = false }
+                Task {
+                    quoteVM.clearAllFavorites()
+                    await sessionManager?.deleteAccount()
+                    showUserSettings = false
+                }
             },
-            onDismiss: { showUserSettings = false }
+            onDismiss: { showUserSettings = false },
+            developerContent: { AboutView() }
         )
     }
 

@@ -64,7 +64,9 @@ class UITestBase: XCTestCase {
 
     func openFavorites() {
         openMenu()
-        let favoritesButton = app.buttons["Favourites"]
+        let favoritesButton = app.buttons.matching(
+            NSPredicate(format: "label == 'Favourites' AND identifier != 'content.saveButton'")
+        ).firstMatch
         waitFor(favoritesButton)
         favoritesButton.tap()
         waitFor(app.buttons["favorites.doneButton"], timeout: 10)

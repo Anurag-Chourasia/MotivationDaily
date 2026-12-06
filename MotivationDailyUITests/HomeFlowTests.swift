@@ -46,31 +46,35 @@ final class HomeFlowTests: UITestBase {
         }
 
         // Switch to 16:9
-        waitForHittable(ratioButton, timeout: 10)
-        ratioButton.tap()
+        let ratioButton16x9 = firstHittable(in: app.buttons.matching(identifier: "content.ratioButton"), timeout: 10)
+        waitForHittable(ratioButton16x9, timeout: 10)
+        ratioButton16x9.tap()
         let sixteenToNine = app.buttons["16:9"]
         if waitFor(sixteenToNine) {
             sixteenToNine.tap()
         }
 
         // Switch to 9:16
-        waitForHittable(ratioButton, timeout: 10)
-        ratioButton.tap()
+        let ratioButton9x16 = firstHittable(in: app.buttons.matching(identifier: "content.ratioButton"), timeout: 10)
+        waitForHittable(ratioButton9x16, timeout: 10)
+        ratioButton9x16.tap()
         let nineToSixteen = app.buttons["9:16"]
         if waitFor(nineToSixteen) {
             nineToSixteen.tap()
         }
 
         // Switch back to Fullscreen
-        waitForHittable(ratioButton, timeout: 10)
-        ratioButton.tap()
+        let ratioButtonFull = firstHittable(in: app.buttons.matching(identifier: "content.ratioButton"), timeout: 10)
+        waitForHittable(ratioButtonFull, timeout: 10)
+        ratioButtonFull.tap()
         let fullscreen = app.buttons["Fullscreen"]
         if waitFor(fullscreen) {
             fullscreen.tap()
         }
 
         // Verify ratio button is still hittable and app is responsive
-        waitForHittable(ratioButton, timeout: 10)
+        let finalRatioButton = firstHittable(in: app.buttons.matching(identifier: "content.ratioButton"), timeout: 10)
+        waitForHittable(finalRatioButton, timeout: 10)
     }
 
     func testCategorySwitching() {

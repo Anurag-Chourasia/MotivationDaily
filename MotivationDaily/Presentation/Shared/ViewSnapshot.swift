@@ -14,7 +14,7 @@ extension View {
 
         let controller = UIHostingController(rootView: self)
         controller.view.frame = CGRect(origin: .zero, size: size)
-        controller.view.backgroundColor = .clear
+        controller.view.backgroundColor = UIColor.clear
         controller.view.isOpaque = false
         controller.view.contentScaleFactor = clampedScale
         controller.view.setNeedsLayout()

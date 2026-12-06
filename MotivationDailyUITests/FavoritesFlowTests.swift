@@ -140,7 +140,9 @@ final class FavoritesFlowTests: UITestBase {
         waitFor(menuButton, timeout: 15)
         menuButton.tap()
 
-        let favButton = reopenedApp.buttons["Favourites"]
+        let favButton = reopenedApp.buttons.matching(
+            NSPredicate(format: "label == 'Favourites' AND identifier != 'content.saveButton'")
+        ).firstMatch
         waitFor(favButton, timeout: 15)
         favButton.tap()
 
