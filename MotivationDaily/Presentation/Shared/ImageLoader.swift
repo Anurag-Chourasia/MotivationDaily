@@ -32,7 +32,6 @@ actor ImageLoader: ImageLoading {
         self.retrySleep = retrySleep
     }
 
-    #if DEBUG
     init(
         session: URLSession,
         cache: LightImageCache = .shared,
@@ -42,7 +41,6 @@ actor ImageLoader: ImageLoading {
         self.cache = cache
         self.retrySleep = retrySleep
     }
-    #endif
 
     func load(url: URL) async throws -> UIImage {
         try Task.checkCancellation()
