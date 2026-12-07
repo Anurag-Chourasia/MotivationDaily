@@ -1,58 +1,69 @@
-# AuthKit integration — 31 October 2026
+# AuthKit Integration & Identity Architecture
 
-AuthKit and AuthKitUI 0.2.3 are linked to the app target. AppAuthGate owns auth
-observation at the app root; each bundle has a distinct Keychain session key and
-callback scheme. The client-public Supabase URL and publishable key are in Info.plist.
-No test account email/password or service-role key is included.
+`AuthKit`, `AuthKitUI`, and `AuthKitSupabase` (`0.27.1`, pinned in [`Scripts/dependencies.json`](../Scripts/dependencies.json))
+are linked to the `MotivationDaily` app target. `AppAuthGate` owns authentication observation at the app root
+([`MotivationDaily/MotivationDailyApp.swift`](../MotivationDaily/MotivationDailyApp.swift)), with `AuthKitSupabase`
+(`SupabaseBackendFactory.make`) confined strictly to
+[`MotivationDaily/App/AppContainer.swift`](../MotivationDaily/App/AppContainer.swift).
 
-Email/password login and signup are enabled. Account provides local-only sign-out.
-Password recovery routes before normal authenticated content. AuthGate rejects
-callbacks whose scheme, host or path differs from this app's configured endpoint.
+---
 
-Google and GitHub are enabled in Supabase (verified via the public auth settings API).
-AUTH_PROVIDERS is google,github; Apple remains disabled pending developer setup.
-The following exact callback URLs are allowlisted in Supabase:
+## 1. Configuration & Secret Hygiene
 
-- mytv-auth://auth/callback
-- showbook-auth://auth/callback
-- motivationdaily-auth://auth/callback
+- Build-time Supabase endpoint values (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) are declared in
+  [`Configuration/Config.xcconfig`](../Configuration/Config.xcconfig) and resolved into
+  [`MotivationDaily/Info.plist`](../MotivationDaily/Info.plist) via `$(SUPABASE_URL)` and
+  `$(SUPABASE_PUBLISHABLE_KEY)`.
+- Local developer overrides belong in gitignored `Configuration/Secrets.xcconfig` (copied from
+  [`Configuration/Secrets.xcconfig.template`](../Configuration/Secrets.xcconfig.template)).
+- No `service_role` keys, JWTs, or OAuth client secrets are embedded in source code or documentation.
+- Each bundle and environment isolates Keychain sessions (`com.anurag.MotivationDaily.supabase.session` for production;
+  `.supabase.staging.session` for staging) and enforces exact callback allowlisting
+  (`motivationdaily-auth://auth/callback`).
 
-Provider configuration requires a signed-in Supabase dashboard plus OAuth credentials
-from Google Cloud, GitHub and Apple Developer. A publishable key cannot change it.
+---
 
-ShowBook binds its existing bookmark email namespace only after cloud authentication;
-legacy local credentials are not uploaded or automatically converted into cloud accounts.
-MyTV/Motivation Daily favourites remain local device data; account-specific cloud sync
-is outside this integration. Production authentication cannot be bypassed. Motivation
-Daily's existing Debug-only -UITestMode feature journeys run with offline fixtures.
+## 2. Sign-In Flows, Providers & Guideline 4.8 Compliance
 
-Validation: all three Debug simulator builds passed using isolated source copies
-(byte-identical production sources), exact dependency pins verified. Live AuthKit
-sign-in/session/refresh/local-sign-out tests passed. Motivation Daily's Back-button
-UI journey passed. ShowBook account-scope/logout unit tests passed.
+- Email/password sign-in, sign-up, and password recovery are enabled; recovery routes before normal authenticated
+  content.
+- `AuthGate` rejects deep-link callbacks whose scheme, host, or path differs from `AUTH_CALLBACK_URL`.
+- `AuthKitUI` account settings provide local-only sign-out, password reset, profile updates, and Guideline 5.1.1(v)
+  account deletion.
+- `AUTH_PROVIDERS` is configured as `google,github`, while Sign in with Apple remains disabled on the backend pending
+  Apple Developer Team/Services/Key provisioning. Accordingly, `AUTHKIT_ENABLED` remains `<false/>` in Release
+  `Info.plist` until Sign in with Apple backend credentials are provisioned or `AUTH_PROVIDERS` is restricted to
+  email/password (see
+  [`Docs/ADR_002_Social_Login_Distribution_Readiness.md`](ADR_002_Social_Login_Distribution_Readiness.md) and
+  [`Docs/ADR_003_Backend_Environments_and_Cross_User_Authorization.md`](ADR_003_Backend_Environments_and_Cross_User_Authorization.md)).
 
-The apps are installed on iPhone 11 / iOS 27.0 for manual testing. Host integration changes are tracked on the milestone completion branch.
-The app dependency record pins AuthKit 0.2.3.
+---
 
-Google/GitHub browser sign-in and email recovery still require end-to-end simulator validation.
+## 3. Developer-First Launch & Showcase Mode
 
-Account now offers Reset password with the account email prefilled, plus Sign out.
-Forgot password requests a recovery link while signed out. The email link opens the
-new-password/confirmation form on the requesting device. Google/GitHub are enabled.
+- In `#if DEBUG` builds, [`MotivationLaunchView`](../MotivationDaily/App/MotivationLaunchView.swift) opens
+  [`DeveloperSettingsView`](../MotivationDaily/App/DeveloperSettingsView.swift) unless launched with `-Showcase`
+  (`MotivationDaily Showcase` scheme) or `-UITestMode`, in which case it boots directly into offline fixtures with
+  [`ShowcaseBadgeView`](../MotivationDaily/App/ShowcaseBadgeView.swift).
+- `Authentication · AuthKit` defaults off (`developer.authentication`). Turning it off preserves stored Keychain session
+  tokens while `MotivationDailyApp` rebuilds `AppContainer.makeCurrent(favoritesOwnerID: nil)` so signed-out mode never
+  reads account-owned favorites.
+- Release builds ignore all `developer.*` preferences and read exclusively from `Info.plist` (`AUTHKIT_ENABLED`).
 
-## Developer-first launch and auth rollout — 1 November 2026
+---
 
-Motivation Daily Debug opens Developer settings before AuthKit/session restoration.
-Authentication · AuthKit defaults off (developer.authentication). Open Motivation Daily
-applies the selected flag. Shake to reopen settings and Apply and close to remount
-the app with the changed configuration. Turning it off preserves the cloud session.
-Release ignores developer preferences and reads only bundled AUTHKIT_ENABLED,
-currently false. Production rollout must deliberately enable that setting.
+## 4. Account-Scoped Offline Favorites & Non-Destructive Legacy Migration
 
-With AuthKit off, the normal feed opens directly. The existing DEBUG-only UITestMode
-offline feature journeys continue to open fixtures without developer launch settings.
-
-Validation: targeted AuthenticationFlagTests passed; signed Debug and Release
-simulator builds passed. Manually checked developer-first launch, AuthKit-on
-sign-in route and AuthKit-off existing content route on iPhone 11 / iOS 27.0.
-Logs: /tmp/motivation-developer-flag-test-retry.log and /tmp/motivation-developer-flag-release.log.
+Motivation Daily isolates saved quote favorites and local artwork per authenticated `user.id` while preserving
+legacy/guest libraries (documented in
+[`Docs/ADR_001_Account_Scoped_Favorites_and_Offline_Catalogue.md`](ADR_001_Account_Scoped_Favorites_and_Offline_Catalogue.md)):
+- **Versioned Owner Store**: [`DefaultFavoritesRepository`](../MotivationDaily/Data/Repositories/DefaultFavoritesRepository.swift)
+  and [`DefaultFavoritesRepository+Accounts.swift`](../MotivationDaily/Data/Repositories/DefaultFavoritesRepository+Accounts.swift)
+  persist account maps under `favoriteQuotes.owners.v1` and guest libraries under `favoriteQuotes.guest.v1`, keeping
+  the legacy `favoriteQuotes` payload intact as a non-destructive backup.
+- **Image Path Isolation**:
+  [`DefaultFavoritesRepository+Images.swift`](../MotivationDaily/Data/Repositories/DefaultFavoritesRepository+Images.swift)
+  namespaces stored artwork under `FavoriteImages/accounts/<ownerID>/`, `unclaimed/`, or `guest/`, and prevents
+  cross-account deletion (`guard localPath.hasPrefix(imagePrefix)`).
+- **Corrupt-State Preservation**: Unreadable `favoriteQuotes.owners.v1` data throws `CocoaError(.coderReadCorrupt)`
+  without overwriting raw bytes, and failed legacy image copies abort claiming `legacyOwner` so retries remain intact.
