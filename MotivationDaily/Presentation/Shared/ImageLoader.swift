@@ -32,7 +32,6 @@ actor ImageLoader: ImageLoading {
         self.retrySleep = retrySleep
     }
 
-    #if DEBUG
     init(
         session: URLSession,
         cache: LightImageCache = .shared,
@@ -42,7 +41,6 @@ actor ImageLoader: ImageLoading {
         self.cache = cache
         self.retrySleep = retrySleep
     }
-    #endif
 
     func load(url: URL) async throws -> UIImage {
         try Task.checkCancellation()
@@ -179,7 +177,7 @@ actor ImageLoader: ImageLoading {
     }
 
     private static func makePlaceholderImage() -> UIImage {
-        let size = CGSize(width: 900, height: 1600)
+        let size = CGSize(width: CGFloat(900), height: CGFloat(1600))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let renderer = UIGraphicsImageRenderer(size: size, format: format)

@@ -62,7 +62,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "empty-favorites"
+            named: "empty-favorites",
+            file: #filePath
         )
     }
 
@@ -82,7 +83,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "connectivity-banner"
+            named: "connectivity-banner",
+            file: #filePath
         )
     }
 
@@ -113,7 +115,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "quote-card"
+            named: "quote-card",
+            file: #filePath
         )
     }
 
@@ -129,7 +132,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "about-screen"
+            named: "about-screen",
+            file: #filePath
         )
     }
 
@@ -159,7 +163,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "quote-card-container"
+            named: "quote-card-container",
+            file: #filePath
         )
     }
 
@@ -180,7 +185,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "side-action-icon"
+            named: "side-action-icon",
+            file: #filePath
         )
     }
 
@@ -196,7 +202,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "gradient-overlay"
+            named: "gradient-overlay",
+            file: #filePath
         )
     }
 
@@ -215,7 +222,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "background-wallpaper"
+            named: "background-wallpaper",
+            file: #filePath
         )
     }
 
@@ -254,7 +262,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "favorite-cell"
+            named: "favorite-cell",
+            file: #filePath
         )
     }
 
@@ -276,7 +285,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "favorite-list"
+            named: "favorite-list",
+            file: #filePath
         )
     }
 
@@ -295,7 +305,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "favorites-screen"
+            named: "favorites-screen",
+            file: #filePath
         )
     }
 
@@ -341,7 +352,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "fullscreen-image"
+            named: "fullscreen-image",
+            file: #filePath
         )
     }
 
@@ -379,7 +391,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "share-image-quote"
+            named: "share-image-quote",
+            file: #filePath
         )
     }
 
@@ -401,7 +414,8 @@ final class ComponentSnapshotTests: XCTestCase {
         SnapshotAssert.assertVariants(
             of: view,
             on: .iPhone11,
-            named: "home-screen"
+            named: "home-screen",
+            file: #filePath
         )
     }
 }

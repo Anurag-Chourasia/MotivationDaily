@@ -34,9 +34,9 @@
 		<string>mytv</string>
 	</array>
 	<key>SUPABASE_PUBLISHABLE_KEY</key>
-	<string>sb_publishable_1E6uHLzc52xPFVTrT7tl7Q_x2udH9R2</string>
+	<string>$(SUPABASE_PUBLISHABLE_KEY)</string>
 	<key>SUPABASE_URL</key>
-	<string>https://ulszjssbmmfnheemfwiy.supabase.co</string>
+	<string>$(SUPABASE_URL)</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

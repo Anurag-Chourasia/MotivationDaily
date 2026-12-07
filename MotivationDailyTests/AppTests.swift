@@ -158,6 +158,21 @@ final class AppTests: XCTestCase {
         let app = MotivationDailyApp()
         XCTAssertNotNil(app.body)
     }
+
+    func testSupabaseConfigurationIsResolvedFromBuildConfiguration() throws {
+        let bundle = Bundle.main
+        let supabaseURL = try XCTUnwrap(bundle.object(forInfoDictionaryKey: "SUPABASE_URL") as? String)
+        XCTAssertFalse(supabaseURL.isEmpty, "SUPABASE_URL must not be empty")
+        XCTAssertFalse(supabaseURL.contains("$("), "SUPABASE_URL must be resolved by xcconfig, not raw macro string")
+        XCTAssertTrue(supabaseURL.hasPrefix("https://"), "Resolved SUPABASE_URL must be a valid https URL")
+
+        let key = try XCTUnwrap(bundle.object(forInfoDictionaryKey: "SUPABASE_PUBLISHABLE_KEY") as? String)
+        XCTAssertFalse(key.isEmpty, "SUPABASE_PUBLISHABLE_KEY must not be empty")
+        XCTAssertFalse(key.contains("$("), "SUPABASE_PUBLISHABLE_KEY must be resolved by xcconfig, not raw macro string")
+
+        let authEnabled = bundle.object(forInfoDictionaryKey: "AUTHKIT_ENABLED") as? Bool
+        XCTAssertEqual(authEnabled, false, "AUTHKIT_ENABLED Info.plist default must remain false")
+    }
 }
 
 @MainActor

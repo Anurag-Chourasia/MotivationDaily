@@ -57,6 +57,8 @@
 		344A416C2EC37AE100B74E80 /* MotivationDaily.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MotivationDaily.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		346EE2373091AC06006198AF /* MotivationDailyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotivationDailyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A06500000000000000000001 /* AppStubData resources */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "AppStubData resources"; path = Submodules/AppStubData/Sources/AppStubData/Resources; sourceTree = SOURCE_ROOT; };
+		C00000000000000000000001 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		C00000000000000000000002 /* Secrets.xcconfig.template */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig.template; sourceTree = "<group>"; };
 		F2C1A0010000000000000001 /* UITestBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestBase.swift; sourceTree = "<group>"; };
 		F2C1A0020000000000000001 /* HomeFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeFlowTests.swift; sourceTree = "<group>"; };
 		F2C1A0030000000000000001 /* FavoritesFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesFlowTests.swift; sourceTree = "<group>"; };
@@ -153,6 +155,7 @@
 			isa = PBXGroup;
 			children = (
 				344A416E2EC37AE100B74E80 /* MotivationDaily */,
+				C00000000000000000000003 /* Configuration */,
 				A06500000000000000000001 /* AppStubData resources */,
 				G2C1A0010000000000000001 /* MotivationDailyUITests */,
 				M07100000000000000000002 /* MotivationDailySnapshotTests */,
@@ -180,6 +183,15 @@
 				F2C1A0070000000000000001 /* XCTest.framework */,
 			);
 			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+		C00000000000000000000003 /* Configuration */ = {
+			isa = PBXGroup;
+			children = (
+				C00000000000000000000001 /* Config.xcconfig */,
+				C00000000000000000000002 /* Secrets.xcconfig.template */,
+			);
+			path = Configuration;
 			sourceTree = "<group>";
 		};
 		G2C1A0010000000000000001 /* MotivationDailyUITests */ = {
@@ -586,6 +598,7 @@
 		};
 		344A418E2EC37AE100B74E80 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C00000000000000000000001 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -636,6 +649,7 @@
 		};
 		344A418F2EC37AE100B74E80 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C00000000000000000000001 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -882,7 +896,7 @@
 			repositoryURL = "https://github.com/Anurag-Chourasia/AuthKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.24.0;
+				version = 0.27.1;
 			};
 		};
 		M00100000000000000000001 /* XCRemoteSwiftPackageReference "CommonNetworking" */ = {
@@ -906,7 +920,7 @@
 			repositoryURL = "https://github.com/Anurag-Chourasia/LocalizationKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.11.0;
+				version = 0.12.0;
 			};
 		};
 		M00400000000000000000001 /* XCRemoteSwiftPackageReference "DesignTokensKit" */ = {
@@ -930,7 +944,7 @@
 			repositoryURL = "https://github.com/Anurag-Chourasia/DeveloperProfileKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.5.0;
+				version = 1.6.1;
 			};
 		};
 		M00700000000000000000001 /* XCRemoteSwiftPackageReference "SnapshotTestKit" */ = {

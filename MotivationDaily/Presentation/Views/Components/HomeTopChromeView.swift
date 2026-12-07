@@ -39,31 +39,24 @@ struct HomeTopChromeView: View {
     private var topBarRow: some View {
         ZStack {
             Text(\.motivationAppName)
-                .font(\.headline).minimumScaleFactor(\.p0_8)
-                .foregroundColor(selectedAccentTheme.color)
+                .font(\.headline).minimumScaleFactor(\.p0_8).foregroundColor(selectedAccentTheme.color)
             HStack {
                 Rectangle().fill(\.clear).frame(width: \.p44, height: \.p44)
                 Spacer()
                 HomeMenuButtonView(
                     selectedAccentTheme: selectedAccentTheme,
-                    user: user, sessionManager: sessionManager,
-                    actions: actions
+                    user: user, sessionManager: sessionManager, actions: actions
                 )
             }
         }
-        .padding(.horizontal, \.sixteen).padding(.top, \.five)
-        .background(\.black)
+        .padding(.horizontal, \.sixteen).padding(.top, \.five).background(\.black)
     }
 
     private var chromeBackground: some View {
         VStack(spacing: .zero) {
             Rectangle().fill(\.black)
             LinearGradient(
-                stops: [
-                    ThemeColorStop(\.black),
-                    ThemeColorStop(\.black, opacity: \.p0_9),
-                    ThemeColorStop(\.clear)
-                ],
+                stops: [ThemeColorStop(\.black), ThemeColorStop(\.black, opacity: \.p0_9), ThemeColorStop(\.clear)],
                 startPoint: .top, endPoint: .bottom
             )
             .frame(height: \.p60)

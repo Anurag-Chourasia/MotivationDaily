@@ -50,16 +50,11 @@ struct ShareImageQuoteView: View {
         .task { await createShareableImage() }
         .onDisappear { imageLoadTask?.cancel() }
         .sheet(item: $activeSharePayload) { ActivityShareSheet(activityItems: $0.items) }
-        .alert(\.copied, isPresented: $showCopiedAlert) {
-            Button(\.ok) {}
-        } message: { Text(\.quoteCopiedToast) }
+        .alert(\.copied, isPresented: $showCopiedAlert) { Button(\.ok) {} } message: { Text(\.quoteCopiedToast) }
         .alert(item: $activeSaveAlert) { alert in
             Alert(
-                title: Text(alert.title),
-                message: Text(alert.message),
-                dismissButton: .default(\.ok) {
-                    activeSaveAlert = nil
-                }
+                title: Text(alert.title), message: Text(alert.message),
+                dismissButton: .default(\.ok) { activeSaveAlert = nil }
             )
         }
         .confirmationDialog(\.photosAccessAlertTitle, isPresented: $showPermissionSettingsDialog, titleVisibility: .visible) {

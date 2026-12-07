@@ -19,3 +19,9 @@ xcuserdata/
 # Generated diagnostics (reference images remain tracked)
 *.diff.png
 __pycache__/
+
+# Secrets & Local Configurations
+Secrets.xcconfig
+Configuration/Secrets.xcconfig
+MotivationDaily/Configuration/Secrets.xcconfig
+*.xcconfig.local
