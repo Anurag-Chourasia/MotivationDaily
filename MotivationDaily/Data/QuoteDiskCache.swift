@@ -1,9 +1,14 @@
 import Foundation
+import OSLog
 
 /// Persistent disk cache for quote catalog items in Motivation Daily.
 /// Persists fetched quotes to disk atomically to ensure truthful offline catalog behavior.
 final class QuoteDiskCache: @unchecked Sendable {
     static let shared = QuoteDiskCache()
+    private static let signposter = OSSignposter(
+        subsystem: "com.anurag.MotivationDaily",
+        category: "QuoteDiskCache"
+    )
     private let fileURL: URL
     private let lock = NSLock()
 
@@ -33,6 +38,8 @@ final class QuoteDiskCache: @unchecked Sendable {
 
     func save(_ quotes: [Quote]) {
         guard !quotes.isEmpty else { return }
+        let interval = Self.signposter.beginInterval("QuoteDiskCacheSave")
+        defer { Self.signposter.endInterval("QuoteDiskCacheSave", interval) }
         lock.lock()
         defer { lock.unlock() }
         var current = loadUnlocked()
@@ -54,6 +61,8 @@ final class QuoteDiskCache: @unchecked Sendable {
     }
 
     func load() -> [Quote] {
+        let interval = Self.signposter.beginInterval("QuoteDiskCacheLoad")
+        defer { Self.signposter.endInterval("QuoteDiskCacheLoad", interval) }
         lock.lock()
         defer { lock.unlock() }
         return loadUnlocked()

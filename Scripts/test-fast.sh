@@ -47,6 +47,7 @@ xcrun xcodebuild test -project MotivationDaily.xcodeproj -scheme MotivationDaily
     -only-testing:MotivationDailyTests/ViewModelTests \
     -only-testing:MotivationDailyTests/FeedIdentityTests \
     -only-testing:MotivationDailyTests/RiskBasedIsolationAndConcurrencyTests \
+    -only-testing:MotivationDailyTests/IncidentRecoveryTests \
     -only-testing:MotivationDailyTests/AccessibilityJourneyTests \
     -only-testing:MotivationDailyTests/LocalizationAndRTLJourneyTests
 

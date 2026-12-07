@@ -1,7 +1,12 @@
 import Foundation
 import UIKit
+import OSLog
 
 extension FeedPageViewModel {
+    private nonisolated static let signposter = OSSignposter(
+        subsystem: "com.anurag.MotivationDaily",
+        category: "Feed"
+    )
     func loadContent(
         category: CategoryKey?,
         aspectRatio: WallpaperAspectRatio,
@@ -21,6 +26,8 @@ extension FeedPageViewModel {
         }
 
         let task = Task<FeedPageContent, Error> {
+            let interval = Self.signposter.beginInterval("FeedPageLoad")
+            defer { Self.signposter.endInterval("FeedPageLoad", interval) }
             let start = Date()
             guard let depth = depthFromCacheIdentity(cacheIdentity) else {
                 throw FeedCatalogueError.unavailable
