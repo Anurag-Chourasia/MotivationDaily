@@ -1,5 +1,6 @@
 import UIKit
 import Combine
+import OSLog
 import LocalizationKit
 
 struct FeedLaneKey: Hashable {
@@ -23,6 +24,10 @@ struct FeedCoordinate: Hashable {
 
 @MainActor
 final class FeedCacheCoordinator: ObservableObject {
+    private nonisolated static let signposter = OSSignposter(
+        subsystem: "com.anurag.MotivationDaily",
+        category: "FeedCacheCoordinator"
+    )
     @Published var pageCache: [FeedCoordinate: FeedPageViewModel.FeedPageContent] = [:]
     @Published var depthByLane: [FeedLaneKey: Int] = [:]
     @Published var visitedDepthsByLane: [FeedLaneKey: [Int]] = [:]
@@ -372,6 +377,8 @@ final class FeedCacheCoordinator: ObservableObject {
     }
 
     func cropImage(_ image: UIImage, toAspect aspect: CGFloat) -> UIImage {
+        let interval = Self.signposter.beginInterval("ImageAspectCrop")
+        defer { Self.signposter.endInterval("ImageAspectCrop", interval) }
         guard aspect > 0 else { return image }
         let normalized = normalizedImage(image)
         guard let cgImage = normalized.cgImage else { return image }

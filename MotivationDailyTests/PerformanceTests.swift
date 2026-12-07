@@ -76,4 +76,89 @@ final class PerformanceTests: XCTestCase {
             XCTAssertEqual(response?.results.count, 200)
         }
     }
+
+    @MainActor
+    func testFeedCatalogueSnapshotLoadThroughput() throws {
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let quotes = (0..<60).map { index in
+            Quote(
+                id: "cat-quote-\(index)",
+                text: "Steady effort compounds over time (\(index)).",
+                author: "Author \(index)",
+                source: .quotable,
+                categoryKey: CategoryKey(rawValue: "wisdom")
+            )
+        }
+        let images = (0..<30).map { index in
+            FeedCatalogueStore.CatalogueImageMeta(
+                id: "\(index)",
+                author: "Photographer \(index)",
+                width: 1080,
+                height: 1920,
+                url: URL(string: "https://example.com/photos/\(index)")!,
+                downloadURL: URL(string: "https://example.com/id/\(index)/1080/1920")!
+            )
+        }
+        let snapshot = FeedCatalogueStore.Snapshot(
+            categories: [.init(keyRawValue: "wisdom", displayName: "Wisdom", quoteCount: 60)],
+            randomQuotes: quotes,
+            quotesByCategory: [
+                FeedCatalogueStore.Snapshot.randomKey: quotes,
+                "wisdom": quotes
+            ],
+            images: images,
+            updatedAt: Date()
+        )
+        let api = APIService(session: MockURLProtocol.makeMockSession())
+        let store = FeedCatalogueStore(
+            apiService: api,
+            quotableClient: QuotableClient(apiService: api),
+            zenClient: ZenQuotesClient(apiService: api),
+            adviceSlipClient: AdviceSlipClient(apiService: api),
+            cacheRootURL: tempDir,
+            allowsNetworkSync: false,
+            seededSnapshot: snapshot
+        )
+
+        measure {
+            let exp = expectation(description: "Resolve seeded catalogue pages")
+            Task {
+                for depth in 0..<25 {
+                    let page = try? await store.page(category: CategoryKey(rawValue: "wisdom"), depth: depth, quoteOverride: nil)
+                    XCTAssertNotNil(page)
+                }
+                exp.fulfill()
+            }
+            wait(for: [exp], timeout: 5.0)
+        }
+    }
+
+    @MainActor
+    func testImageDecodeAndAspectCropThroughput() throws {
+        let size = CGSize(width: 1080, height: 1920)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let source = renderer.image { ctx in
+            UIColor.systemTeal.setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+        }
+        let jpegData = try XCTUnwrap(source.jpegData(compressionQuality: 0.85))
+        let coordinator = FeedCacheCoordinator()
+        let targetAspect = try XCTUnwrap(WallpaperAspectRatio.sixteenToNine.value)
+
+        measure {
+            guard let decoded = UIImage(data: jpegData) else {
+                XCTFail("Failed to decode JPEG data")
+                return
+            }
+            let prepared = decoded.preparingForDisplay() ?? decoded
+            let cropped = coordinator.cropImage(prepared, toAspect: targetAspect)
+            XCTAssertGreaterThan(cropped.size.width, 0)
+            XCTAssertGreaterThan(cropped.size.height, 0)
+        }
+    }
 }

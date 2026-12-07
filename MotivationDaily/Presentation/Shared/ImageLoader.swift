@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import OSLog
 import DesignTokensKit
 
 protocol ImageLoading: Sendable {
@@ -9,6 +10,10 @@ protocol ImageLoading: Sendable {
 
 actor ImageLoader: ImageLoading {
     nonisolated static let shared: ImageLoader = ImageLoader()
+    private nonisolated static let signposter = OSSignposter(
+        subsystem: "com.anurag.MotivationDaily",
+        category: "ImageLoader"
+    )
 
     private let repository: any ImageDataRepository
     private let cache: LightImageCache
@@ -44,6 +49,8 @@ actor ImageLoader: ImageLoading {
 
     func load(url: URL) async throws -> UIImage {
         try Task.checkCancellation()
+        let interval = Self.signposter.beginInterval("ImageLoad")
+        defer { Self.signposter.endInterval("ImageLoad", interval) }
         if let cached = cache.image(for: url) { return cached }
         let waiterID = UUID()
         return try await withTaskCancellationHandler {
@@ -140,6 +147,8 @@ actor ImageLoader: ImageLoading {
                 throw AppError.emptyResponse
             }
             return try await Task.detached(priority: .userInitiated) { () -> UIImage in
+                let decodeInterval = Self.signposter.beginInterval("ImageDecode")
+                defer { Self.signposter.endInterval("ImageDecode", decodeInterval) }
                 guard let decoded = UIImage(data: data) else {
                     throw AppError.decoding("Failed to decode image data.")
                 }
