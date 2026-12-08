@@ -57,20 +57,25 @@ extension HomeView {
                 githubReadmeURL: URL(string: "https://github.com/Anurag-Chourasia/MotivationDaily#readme")
             ),
             currentAppScheme: "motivationdaily",
-            onSaveProfile: { email, first, last, phone in
-                Task {
-                    await sessionManager?.updateProfile(
-                        email: email, firstName: first, lastName: last, phone: phone
-                    )
+            onSaveProfileAsync: { email, first, last, phone in
+                _ = try await sessionManager?.saveProfile(
+                    email: email, firstName: first, lastName: last, phone: phone
+                )
+            },
+            onSendOTP: {
+                if let url = AppAuthConfiguration.fromBundle()?.callbackURL {
+                    try await sessionManager?.requestPasswordReset(redirectTo: url)
+                } else {
+                    try await sessionManager?.requestPasswordReset()
                 }
             },
-            onSendOTP: { try await sessionManager?.sendPasswordResetOTP() },
+            onVerifyCurrentPassword: { try await sessionManager?.verifyCurrentPassword($0) },
             onChangePassword: { current, new, otp in
                 try await sessionManager?.changePassword(
                     currentPassword: current, newPassword: new, otpCode: otp
                 )
             },
-            onUpdatePassword: { await sessionManager?.updatePassword($0) },
+            onUpdatePassword: { try await sessionManager?.updatePasswordThrowing($0) },
             onSignOut: { Task { await sessionManager?.signOut(); showUserSettings = false } },
             onDeleteAccount: {
                 Task {
