@@ -37,10 +37,14 @@ struct MotivationDailyApp: App {
     }
 
     private var launchContent: some View {
-        MotivationLaunchView { authenticationEnabled, pendingCallbackURL in
+        MotivationLaunchView { authenticationEnabled, pendingCallbackURL, pendingSSORequestURL in
             let active = container
             if authenticationEnabled {
-                authenticatedContent(container: active, pendingCallbackURL: pendingCallbackURL)
+                authenticatedContent(
+                    container: active,
+                    pendingCallbackURL: pendingCallbackURL,
+                    pendingSSORequestURL: pendingSSORequestURL
+                )
             } else {
                 HomeView(quoteVM: active.makeQuoteViewModel(), pageVM: active.makeFeedPageViewModel())
             }
@@ -49,13 +53,15 @@ struct MotivationDailyApp: App {
 
     private func authenticatedContent(
         container: AppContainer,
-        pendingCallbackURL: Binding<URL?>
+        pendingCallbackURL: Binding<URL?>,
+        pendingSSORequestURL: Binding<URL?>
     ) -> some View {
         AppAuthGate(
             brand: .motivationDaily,
             backendFactory: container.authBackendFactory,
             localizer: container.localization,
-            pendingCallbackURL: pendingCallbackURL
+            pendingCallbackURL: pendingCallbackURL,
+            pendingSSORequestURL: pendingSSORequestURL
         ) { user, sessionManager in
             let accountContainer = AppContainer.makeCurrent(favoritesOwnerID: user.id)
             HomeView(

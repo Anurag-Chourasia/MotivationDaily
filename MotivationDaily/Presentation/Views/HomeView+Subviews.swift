@@ -76,12 +76,28 @@ extension HomeView {
                 )
             },
             onUpdatePassword: { try await sessionManager?.updatePasswordThrowing($0) },
-            onSignOut: { Task { await sessionManager?.signOut(); showUserSettings = false } },
+            onSignOut: {
+                Task {
+                    if let sessionManager {
+                        await sessionManager.signOut()
+                        if sessionManager.state == .unauthenticated { showUserSettings = false }
+                    } else {
+                        showUserSettings = false
+                    }
+                }
+            },
             onDeleteAccount: {
                 Task {
-                    quoteVM.clearAllFavorites()
-                    await sessionManager?.deleteAccount()
-                    showUserSettings = false
+                    if let sessionManager {
+                        await sessionManager.deleteAccount()
+                        if sessionManager.state == .unauthenticated {
+                            quoteVM.clearAllFavorites()
+                            showUserSettings = false
+                        }
+                    } else {
+                        quoteVM.clearAllFavorites()
+                        showUserSettings = false
+                    }
                 }
             },
             onDismiss: { showUserSettings = false },
@@ -105,9 +121,26 @@ extension HomeView {
     @ViewBuilder
     var deleteAccountButtons: some View {
         Button(\CommonStrings.accountDeleteConfirmationAction, role: .destructive) {
-            Task { quoteVM.clearAllFavorites(); await sessionManager?.deleteAccount() }
+            Task {
+                if let sessionManager {
+                    await sessionManager.deleteAccount()
+                    if sessionManager.state == .unauthenticated { quoteVM.clearAllFavorites() }
+                } else {
+                    quoteVM.clearAllFavorites()
+                }
+            }
         }
         Button(\CommonStrings.cancel, role: .cancel) {}
+    }
+
+    func dismissPresentedSheetsForSSOIfNeeded(_ url: URL) {
+        guard sessionManager != nil else { return }
+        let action = AppDeepLinkRouter.route(url, configuration: .fromBundle(), authenticationEnabled: true)
+        guard case .ssoAuthorize = action else { return }
+        showUserSettings = false
+        showAboutDeveloper = false
+        showShareSheet = false
+        showFavorites = false
     }
 
     func cleanupTasks() {
