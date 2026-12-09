@@ -8,6 +8,8 @@
 	<string>motivationdaily-auth://auth/callback</string>
 	<key>AUTH_PROVIDERS</key>
 	<string>google,github</string>
+	<key>AUTH_SSO_ACCESS_GROUP</key>
+	<string>$(DEVELOPMENT_TEAM).com.anurag.ecosystem.sso</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

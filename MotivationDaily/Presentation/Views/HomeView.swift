@@ -92,7 +92,7 @@ struct HomeView: View {
             updateConnectivityBanner(isConnected: isConnected, animated: true)
         }
         .onChange(of: activeDepth) { prewarmWindow(around: selectedCategory, depth: $0, ratio: selectedRatio) }
-        .onDisappear { cleanupTasks() }
+        .onDisappear { cleanupTasks() }.onOpenURL { dismissPresentedSheetsForSSOIfNeeded($0) }
         .safeAreaInset(edge: .top) {
             if bootPhase != .cold { topChromeView.transition(.opacity) }
         }

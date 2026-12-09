@@ -15,6 +15,9 @@ Motivation Daily pairs curated quotes across `Inspiration`, `Life`, `Happiness`,
 aspect-ratio-preserving wallpapers (`Fullscreen`, `1:1`, `16:9`, `9:16`), high-resolution composite card export, RTL and
 Dynamic Type support (`en`, `fr`, `ar`), and stale-cache offline fallback.
 
+**Full technical guide:** [product flows, Clean Architecture + MVVM, file ownership, SPM responsibilities, SSO, and
+Showcase evidence](Docs/TechnicalOverview.md).
+
 ---
 
 ## 1. Quick Demo / Showcase Launch
@@ -135,9 +138,9 @@ Motivation Daily pins **9 shared Swift Packages** in [`Scripts/dependencies.json
 | :--- | :---: | :--- | :--- |
 | **`DesignTokensKit`** | `1.27.0` | Brand palette (`.motivationDaily`), KeyPath spacing, typography | `MotivationDaily/Presentation/`, `MotivationDailyApp.swift` |
 | **`UIComponentsKit`** | `1.13.0` | Composable surfaces, buttons, state views, layout recipes | `MotivationDaily/Presentation/Views/` |
-| **`AuthKit`** (`AuthKit`, `AuthKitUI`, `AuthKitSupabase`) | `0.27.1` | `AppAuthGate`, session lifecycle, `SupabaseBackendFactory` | `MotivationDailyApp.swift`, `AppContainer.swift` |
+| **`AuthKit`** (`AuthKit`, `AuthKitUI`, `AuthKitSupabase`) | `0.29.1` | `AppAuthGate`, session lifecycle, `SupabaseBackendFactory` | `MotivationDailyApp.swift`, `AppContainer.swift` |
 | **`FoundationKit`** | `0.3.0` | `UnifiedLogger`, `AppConfiguration`, `NativeClockAdapter` | `MotivationDaily/App/AppRuntime.swift`, `AppContainer.swift` |
-| **`LocalizationKit`** | `0.12.0` | `LocalizationController`, `MotivationStrings` & `CommonStrings` (`en`, `fr`, `ar`) | `MotivationDaily/Presentation/` |
+| **`LocalizationKit`** | `0.13.0` | `LocalizationController`, `MotivationStrings` & `CommonStrings` (`en`, `fr`, `ar`) | `MotivationDaily/Presentation/` |
 | **`CommonNetworkingKit`** (`commonnetworking`) | `2.1.0` | `HTTPClient` transport, typed status errors, redacting `HTTPLogger` | `APIService.swift`, `AppContainer.swift` |
 | **`DeveloperProfileKit`** | `1.6.1` | Developer bio, attribution, and portfolio links | `MotivationDaily/Presentation/Views/About/` |
 | **`SnapshotTestKit`** | `1.1.0` | Tri-mode visual regression baselines (`light`, `dark`, `accessibility`) | `MotivationDailySnapshotTests/` *(test target only)* |
@@ -229,6 +232,8 @@ bash Scripts/test-all-lanes.sh
 
 ## 7. Engineering Documentation Index
 
+- **Complete Product & Architecture Guide**: [`Docs/TechnicalOverview.md`](Docs/TechnicalOverview.md) — feature
+  flows, Clean Architecture + MVVM, file scope, SPM boundaries, SSO, and Showcase evidence.
 - **Architecture & Audit**: [`Docs/ArchitectureAuditReport.md`](Docs/ArchitectureAuditReport.md) |
   [`Docs/ComponentDesign.md`](Docs/ComponentDesign.md) | [`Docs/TestLanes.md`](Docs/TestLanes.md) |
   [`MotivationDaily/ARCHITECTURE.md`](MotivationDaily/ARCHITECTURE.md)

@@ -5,20 +5,24 @@ import LocalizationKit
 import UIComponentsKit
 
 struct MotivationLaunchView<Content: View>: View {
-    let content: (Bool, Binding<URL?>) -> Content
+    let content: (Bool, Binding<URL?>, Binding<URL?>) -> Content
+    @Environment(\.openURL) private var openURL
     @State private var authenticationEnabled = AppRuntime.authenticationEnabled
+    @State private var pendingCallbackURL: URL?
+    @State private var pendingSSORequestURL: URL?
 
-    init(@ViewBuilder content: @escaping (Bool, Binding<URL?>) -> Content) { self.content = content }
-
+    init(@ViewBuilder content: @escaping (Bool, Binding<URL?>, Binding<URL?>) -> Content) { self.content = content }
+    init(@ViewBuilder content: @escaping (Bool, Binding<URL?>) -> Content) {
+        self.content = { enabled, callbackURL, _ in content(enabled, callbackURL) }
+    }
     init(@ViewBuilder content: @escaping (Bool) -> Content) {
-        self.content = { enabled, _ in content(enabled) }
+        self.content = { enabled, _, _ in content(enabled) }
     }
 
     #if DEBUG
     @State private var showingLaunchSettings = !AppRuntime.isShowcaseLaunch
     @State private var showingSettingsSheet = false
     @State private var configurationID = UUID()
-    @State private var pendingCallbackURL: URL?
     #endif
 
     var body: some View {
@@ -26,29 +30,18 @@ struct MotivationLaunchView<Content: View>: View {
         Group {
             if showingLaunchSettings {
                 NavigationStack {
-                    DeveloperSettingsView(
-                        buttonTitle: String(\CommonStrings.developerOpenApp),
-                        cacheStatsProvider: { (QuoteDiskCache.shared.entryCount, QuoteDiskCache.shared.formattedFileSize) },
-                        onClearCache: { QuoteDiskCache.shared.clear() }
-                    ) {
-                        authenticationEnabled = AppRuntime.authenticationEnabled
-                        showingLaunchSettings = false
+                    DeveloperSettingsView(buttonTitle: String(\CommonStrings.developerOpenApp)) {
+                        authenticationEnabled = AppRuntime.authenticationEnabled; showingLaunchSettings = false
                     }
                 }
             } else {
                 VStack(spacing: \.zero) {
-                    if AppRuntime.isShowcaseMode {
-                        ShowcaseBadgeView { showingSettingsSheet = true }
-                    }
-                    content(authenticationEnabled, $pendingCallbackURL).id(configurationID)
+                    if AppRuntime.isShowcaseMode { ShowcaseBadgeView { showingSettingsSheet = true } }
+                    content(authenticationEnabled, $pendingCallbackURL, $pendingSSORequestURL).id(configurationID)
                 }
                 .sheet(isPresented: $showingSettingsSheet) {
                     NavigationStack {
-                        DeveloperSettingsView(
-                            buttonTitle: String(\CommonStrings.close),
-                            cacheStatsProvider: { (QuoteDiskCache.shared.entryCount, QuoteDiskCache.shared.formattedFileSize) },
-                            onClearCache: { QuoteDiskCache.shared.clear() }
-                        ) {
+                        DeveloperSettingsView(buttonTitle: String(\CommonStrings.close)) {
                             showingSettingsSheet = false
                             authenticationEnabled = AppRuntime.authenticationEnabled
                             configurationID = UUID()
@@ -57,24 +50,31 @@ struct MotivationLaunchView<Content: View>: View {
                 }
             }
         }
-        .onOpenURL { handleDebugOpenURL($0) }
+        .onOpenURL { handleOpenURL($0) }
         .background(DebugSettingsPresenter(isLaunchSettingsVisible: showingLaunchSettings) {
-            authenticationEnabled = AppRuntime.authenticationEnabled
-            configurationID = UUID()
+            authenticationEnabled = AppRuntime.authenticationEnabled; configurationID = UUID()
         })
         #else
-        content(authenticationEnabled, .constant(nil))
+        content(authenticationEnabled, $pendingCallbackURL, $pendingSSORequestURL)
+            .onOpenURL { handleOpenURL($0) }
         #endif
     }
 
-    #if DEBUG
-    private func handleDebugOpenURL(_ url: URL) {
-        guard AppAuthConfiguration.fromBundle()?.accepts(url) == true else { return }
-        pendingCallbackURL = url
-        if showingLaunchSettings && AppRuntime.authenticationEnabled {
-            authenticationEnabled = true
-            showingLaunchSettings = false
-        }
+    private func handleOpenURL(_ url: URL) {
+        #if DEBUG
+        AppDeepLinkRouter.handle(
+            url, showingLaunchSettings: $showingLaunchSettings, showingSettingsSheet: $showingSettingsSheet,
+            authenticationEnabled: $authenticationEnabled,
+            pendingCallbackURL: $pendingCallbackURL, pendingSSORequestURL: $pendingSSORequestURL,
+            openURL: { openURL($0) }
+        )
+        #else
+        AppDeepLinkRouter.handle(
+            url, showingLaunchSettings: .constant(false),
+            authenticationEnabled: $authenticationEnabled,
+            pendingCallbackURL: $pendingCallbackURL, pendingSSORequestURL: $pendingSSORequestURL,
+            openURL: { openURL($0) }
+        )
+        #endif
     }
-    #endif
 }
