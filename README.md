@@ -250,3 +250,17 @@ bash Scripts/test-all-lanes.sh
   [`Docs/PerformanceBaselines.md`](Docs/PerformanceBaselines.md) |
   [`Docs/ReleaseCandidate.md`](Docs/ReleaseCandidate.md) |
   [`Docs/Runbooks/IncidentRunbook.md`](Docs/Runbooks/IncidentRunbook.md)
+
+---
+
+## 8. Future Roadmap
+
+### Engineering & Release Readiness
+- **App Store Distribution & Sign in with Apple (`ADR_002`, `IOS-29`, `IOS-30`)**: Provision Apple Distribution certificates, configure Sign in with Apple Services ID / `.p8` key in Supabase, and enable `AUTHKIT_ENABLED` for Release builds.
+- **Physical-Device Instruments Profiling (`IOS-28`)**: Capture thermal, battery, and ProMotion frame-pacing baselines for vertical feed paging and high-resolution wallpaper rendering on hardware.
+- **Expanded Showcase Media**: Add multi-flow recordings covering Feed Paging, Wallpaper Aspect-Ratio Studio, Share Export, Favorites, and Cross-App SSO under `Docs/Media/`.
+
+### Product & Feature Roadmap
+- **WidgetKit Home & Lock Screen Widgets**: Share daily quote and wallpaper snapshots via an App Group container for glanceable widgets.
+- **Scheduled Daily Quote Notifications**: Add `UNUserNotificationCenter` daily reminders with deep-link routing to the featured quote.
+- **Cloud-Synced Favorites**: Sync `FavoriteQuote` collections across devices via Supabase alongside `AuthKit` profile metadata.
