@@ -10,6 +10,7 @@ struct MotivationLaunchView<Content: View>: View {
     @State private var authenticationEnabled = AppRuntime.authenticationEnabled
     @State private var pendingCallbackURL: URL?
     @State private var pendingSSORequestURL: URL?
+    @State private var pendingQuoteID: String?
 
     init(@ViewBuilder content: @escaping (Bool, Binding<URL?>, Binding<URL?>) -> Content) { self.content = content }
     init(@ViewBuilder content: @escaping (Bool, Binding<URL?>) -> Content) {
@@ -66,6 +67,7 @@ struct MotivationLaunchView<Content: View>: View {
             url, showingLaunchSettings: $showingLaunchSettings, showingSettingsSheet: $showingSettingsSheet,
             authenticationEnabled: $authenticationEnabled,
             pendingCallbackURL: $pendingCallbackURL, pendingSSORequestURL: $pendingSSORequestURL,
+            onQuoteDeepLink: { pendingQuoteID = $0 },
             openURL: { openURL($0) }
         )
         #else
@@ -73,6 +75,7 @@ struct MotivationLaunchView<Content: View>: View {
             url, showingLaunchSettings: .constant(false),
             authenticationEnabled: $authenticationEnabled,
             pendingCallbackURL: $pendingCallbackURL, pendingSSORequestURL: $pendingSSORequestURL,
+            onQuoteDeepLink: { pendingQuoteID = $0 },
             openURL: { openURL($0) }
         )
         #endif

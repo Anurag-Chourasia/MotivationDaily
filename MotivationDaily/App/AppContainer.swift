@@ -34,6 +34,10 @@ final class AppContainer {
     let clearFavoritesUseCase: ClearFavoritesUseCase
     let prefetchFeedPageUseCase: PrefetchFeedPageUseCase
     let feedCatalogueStore: FeedCatalogueStore
+    let widgetSnapshotStore: any WidgetSnapshotStoring
+    let notificationScheduler: DailyQuoteNotificationScheduler
+    private let backendLock = NSLock()
+    private var activeAuthBackend: (any AuthBackend)?
 
     init(
         arguments: [String] = ProcessInfo.processInfo.arguments,
@@ -79,9 +83,27 @@ final class AppContainer {
         let wallpaperRepository = Self.makeWallpaperRepository(
             quoteRepository: quoteRepository, imageRepository: imageRepository, arguments: arguments
         )
-        let favoritesRepository = DefaultFavoritesRepository(
+        self.widgetSnapshotStore = AppGroupWidgetSnapshotStore()
+        self.notificationScheduler = DailyQuoteNotificationScheduler()
+        let baseFavoritesRepository = DefaultFavoritesRepository(
             userDefaults: favoritesDefaults, ownerID: favoritesOwnerID, logger: logger
         )
+        let favoritesRepository: any FavoritesRepository
+        if let ownerID = favoritesOwnerID {
+            let bundle = Bundle.main
+            let cloudSync = SupabaseFavoriteQuoteCloudSync(
+                baseURLString: bundle.object(forInfoDictionaryKey: "SUPABASE_URL") as? String,
+                apiKey: bundle.object(forInfoDictionaryKey: "SUPABASE_PUBLISHABLE_KEY") as? String
+            )
+            favoritesRepository = CloudSyncedFavoritesRepository(
+                local: baseFavoritesRepository,
+                ownerID: ownerID,
+                cloudSync: cloudSync,
+                defaults: favoritesDefaults
+            )
+        } else {
+            favoritesRepository = baseFavoritesRepository
+        }
 
         #if DEBUG
         if arguments.contains("-UITestMode") {
