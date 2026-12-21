@@ -41,19 +41,13 @@ enum FullScreenImageLayoutHelper {
     }
 
     static func fullScreenCanvasSize(for proxy: GeometryProxy) -> CGSize {
-        #if targetEnvironment(macCatalyst)
-        return CGSize(
-            width: proxy.size.width,
-            height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
-        )
-        #else
-        let width = max(proxy.size.width, UIScreen.main.bounds.width)
-        let height = max(
-            proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom,
-            UIScreen.main.bounds.height
-        )
-        return CGSize(width: width, height: height)
-        #endif
+        if proxy.size.width > 0, proxy.size.height > 0 {
+            return CGSize(
+                width: proxy.size.width,
+                height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
+            )
+        }
+        return UIScreen.main.bounds.size
     }
 
     static func shareLayoutSize(

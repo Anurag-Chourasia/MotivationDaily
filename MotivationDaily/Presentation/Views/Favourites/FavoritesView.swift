@@ -13,7 +13,7 @@ struct FavoritesView: View {
     @State private var showFullScreen = false
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Group {
                 if quoteVM.favorites.isEmpty {
                     EmptyFavoritesView()

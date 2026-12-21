@@ -14,6 +14,28 @@ final class MacCatalystOAuthAuthBackend: AuthBackend, @unchecked Sendable {
         self.supabaseURL = rawURL.flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
     }
 
+    func authorizeURL(for provider: AuthProvider, redirectTo: URL) -> URL? {
+        guard let supabaseURL,
+              var components = URLComponents(
+                  url: supabaseURL.appendingPathComponent("auth/v1/authorize"),
+                  resolvingAgainstBaseURL: false
+              ) else {
+            return nil
+        }
+
+        let providerName: String
+        switch provider {
+        case .google: providerName = "google"
+        case .github: providerName = "github"
+        case .apple: providerName = "apple"
+        }
+        components.queryItems = [
+            URLQueryItem(name: "provider", value: providerName),
+            URLQueryItem(name: "redirect_to", value: redirectTo.absoluteString)
+        ]
+        return components.url
+    }
+
     func signIn(email: String, password: String) async throws -> AuthUser {
         try await inner.signIn(email: email, password: password)
     }
@@ -47,26 +69,9 @@ final class MacCatalystOAuthAuthBackend: AuthBackend, @unchecked Sendable {
     }
 
     func signIn(provider: AuthProvider, redirectTo: URL) async throws -> AuthUser {
-        guard let supabaseURL,
-              var components = URLComponents(
-                  url: supabaseURL.appendingPathComponent("auth/v1/authorize"),
-                  resolvingAgainstBaseURL: false
-              ) else {
-            return try await inner.signIn(provider: provider, redirectTo: redirectTo)
-        }
-
-        let providerName: String
-        switch provider {
-        case .google: providerName = "google"
-        case .github: providerName = "github"
-        case .apple: providerName = "apple"
-        }
-        components.queryItems = [
-            URLQueryItem(name: "provider", value: providerName),
-            URLQueryItem(name: "redirect_to", value: redirectTo.absoluteString)
-        ]
-        guard let authURL = components.url, let scheme = redirectTo.scheme else {
-            return try await inner.signIn(provider: provider, redirectTo: redirectTo)
+        guard let authURL = authorizeURL(for: provider, redirectTo: redirectTo),
+              let scheme = redirectTo.scheme, !scheme.isEmpty else {
+            throw CancellationError()
         }
 
         let callbackURL = try await runWebAuthSession(url: authURL, callbackScheme: scheme)
@@ -134,39 +139,75 @@ final class MacCatalystOAuthAuthBackend: AuthBackend, @unchecked Sendable {
     }
 
     private func runWebAuthSession(url: URL, callbackScheme: String) async throws -> URL {
-        try await withCheckedThrowingContinuation { continuation in
+        let holder = WebAuthSessionHolder()
+        return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.main.async {
                 let provider = PresentationContextProvider()
                 let session = ASWebAuthenticationSession(
                     url: url,
                     callbackURLScheme: callbackScheme
                 ) { callbackURL, error in
-                    _ = provider
                     if let error {
-                        continuation.resume(throwing: error)
+                        holder.complete(with: .failure(error), continuation: continuation)
                     } else if let callbackURL {
-                        continuation.resume(returning: callbackURL)
+                        holder.complete(with: .success(callbackURL), continuation: continuation)
                     } else {
-                        continuation.resume(throwing: CancellationError())
+                        holder.complete(with: .failure(CancellationError()), continuation: continuation)
                     }
                 }
                 session.presentationContextProvider = provider
                 session.prefersEphemeralWebBrowserSession = false
+                holder.store(session: session, provider: provider)
                 if !session.start() {
-                    continuation.resume(throwing: CancellationError())
+                    holder.complete(with: .failure(CancellationError()), continuation: continuation)
                 }
             }
         }
     }
 }
 
-@MainActor
+private final class WebAuthSessionHolder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var session: ASWebAuthenticationSession?
+    private var provider: PresentationContextProvider?
+    private var hasResumed = false
+
+    func store(session: ASWebAuthenticationSession, provider: PresentationContextProvider) {
+        lock.lock()
+        self.session = session
+        self.provider = provider
+        lock.unlock()
+    }
+
+    func complete(with result: Result<URL, Error>, continuation: CheckedContinuation<URL, Error>) {
+        lock.lock()
+        guard !hasResumed else {
+            lock.unlock()
+            return
+        }
+        hasResumed = true
+        let retainedSession = session
+        let retainedProvider = provider
+        session = nil
+        provider = nil
+        lock.unlock()
+
+        DispatchQueue.main.async {
+            _ = retainedSession
+            _ = retainedProvider
+        }
+        continuation.resume(with: result)
+    }
+}
+
 private final class PresentationContextProvider: NSObject, ASWebAuthenticationPresentationContextProviding {
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
-            .first(where: \.isKeyWindow) ?? ASPresentationAnchor()
+        MainActor.assumeIsolated {
+            UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap(\.windows)
+                .first(where: \.isKeyWindow) ?? ASPresentationAnchor()
+        }
     }
 }
 #endif
