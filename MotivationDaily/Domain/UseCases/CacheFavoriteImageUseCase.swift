@@ -17,7 +17,10 @@ struct CacheFavoriteImageUseCase: Sendable {
         }
 
         let targetFavorite = existingFavorites[index]
-        if let localPath = targetFavorite.localImagePath, !localPath.isEmpty {
+        if let localPath = targetFavorite.localImagePath,
+           !localPath.isEmpty,
+           let resolvedURL = favoritesRepository.resolveImageURL(for: localPath),
+           FileManager.default.fileExists(atPath: resolvedURL.path) {
             return existingFavorites
         }
 

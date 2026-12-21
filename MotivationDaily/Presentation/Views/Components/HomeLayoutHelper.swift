@@ -7,10 +7,19 @@ enum HomeLayoutHelper {
         guard let ratioValue = ratio.value else {
             return CGRect(origin: .zero, size: container)
         }
-        let width = container.width
-        let height = width / max(ratioValue, 0.01)
+        let safeRatio = max(ratioValue, 0.01)
+        let containerRatio = container.width / container.height
+        let width: CGFloat
+        let height: CGFloat
+        if containerRatio > safeRatio {
+            height = container.height
+            width = height * safeRatio
+        } else {
+            width = container.width
+            height = width / safeRatio
+        }
         return CGRect(
-            x: 0,
+            x: (container.width - width) / 2.0,
             y: (container.height - height) / 2.0,
             width: width,
             height: height

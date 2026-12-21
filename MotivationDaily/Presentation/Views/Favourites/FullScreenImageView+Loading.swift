@@ -25,12 +25,17 @@ extension FullScreenImageView {
 
         isLoadingImage = true
         loadTask = Task {
-            let cached = await imageLoader.cachedImage(for: url)
+            let resolved: UIImage?
+            if let cached = await imageLoader.cachedImage(for: url) {
+                resolved = cached
+            } else {
+                resolved = try? await imageLoader.load(url: url)
+            }
             if Task.isCancelled { return }
             await MainActor.run {
-                if let cached {
-                    displayedImage = cached
-                    persistImageIfNeeded(cached)
+                if let resolved {
+                    displayedImage = resolved
+                    persistImageIfNeeded(resolved)
                 }
                 isLoadingImage = false
             }
@@ -39,7 +44,10 @@ extension FullScreenImageView {
 
     private func persistImageIfNeeded(_ image: UIImage) {
         guard let favorite else { return }
-        if let localPath = favorite.localImagePath, !localPath.isEmpty { return }
+        if let localURL = favorite.resolvedLocalImageURL,
+           FileManager.default.fileExists(atPath: localURL.path) {
+            return
+        }
         let favoriteID = favorite.id
         let callback = onImageDataResolved
         DispatchQueue.global(qos: .utility).async {

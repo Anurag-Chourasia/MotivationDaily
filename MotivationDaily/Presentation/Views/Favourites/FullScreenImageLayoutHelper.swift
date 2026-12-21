@@ -6,19 +6,30 @@ enum FullScreenImageLayoutHelper {
     static func imageRect(for image: UIImage, in containerSize: CGSize, ratio: WallpaperAspectRatio) -> CGRect {
         guard containerSize.width > 0, containerSize.height > 0 else { return .zero }
         if ratio == .fullScreen { return CGRect(origin: .zero, size: containerSize) }
+        let targetRatio: CGFloat
         if let explicitRatio = ratio.value {
-            let width = containerSize.width
-            let height = width / max(explicitRatio, 0.01)
-            let y = (containerSize.height - height) / 2.0
-            return CGRect(x: 0, y: y, width: width, height: height)
+            targetRatio = max(explicitRatio, 0.01)
+        } else {
+            let imageWidth = max(image.size.width, 1)
+            let imageHeight = max(image.size.height, 1)
+            targetRatio = max(imageWidth / imageHeight, 0.01)
         }
-        let imageWidth = max(image.size.width, 1)
-        let imageHeight = max(image.size.height, 1)
-        let ratio = imageWidth / imageHeight
-        let width = containerSize.width
-        let height = width / ratio
-        let y = (containerSize.height - height) / 2.0
-        return CGRect(x: 0, y: y, width: width, height: height)
+        let containerRatio = containerSize.width / containerSize.height
+        let width: CGFloat
+        let height: CGFloat
+        if containerRatio > targetRatio {
+            height = containerSize.height
+            width = height * targetRatio
+        } else {
+            width = containerSize.width
+            height = width / targetRatio
+        }
+        return CGRect(
+            x: (containerSize.width - width) / 2.0,
+            y: (containerSize.height - height) / 2.0,
+            width: width,
+            height: height
+        )
     }
 
     static func resolvedQuoteCardHeight(for imageRect: CGRect) -> CGFloat {
@@ -30,12 +41,19 @@ enum FullScreenImageLayoutHelper {
     }
 
     static func fullScreenCanvasSize(for proxy: GeometryProxy) -> CGSize {
+        #if targetEnvironment(macCatalyst)
+        return CGSize(
+            width: proxy.size.width,
+            height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
+        )
+        #else
         let width = max(proxy.size.width, UIScreen.main.bounds.width)
         let height = max(
             proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom,
             UIScreen.main.bounds.height
         )
         return CGSize(width: width, height: height)
+        #endif
     }
 
     static func shareLayoutSize(

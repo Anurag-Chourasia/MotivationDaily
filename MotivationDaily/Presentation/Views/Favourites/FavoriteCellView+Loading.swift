@@ -16,12 +16,17 @@ extension FavoriteCellView {
 
         isLoading = true
         loadTask = Task {
-            let cached = await imageLoader.cachedImage(for: url)
+            let resolved: UIImage?
+            if let cached = await imageLoader.cachedImage(for: url) {
+                resolved = cached
+            } else {
+                resolved = try? await imageLoader.load(url: url)
+            }
             if Task.isCancelled { return }
             await MainActor.run {
-                if let cached {
-                    renderedImage = cached
-                    persistImageIfNeeded(from: cached)
+                if let resolved {
+                    renderedImage = resolved
+                    persistImageIfNeeded(from: resolved)
                 }
                 isLoading = false
             }
@@ -29,7 +34,10 @@ extension FavoriteCellView {
     }
 
     private func persistImageIfNeeded(from image: UIImage) {
-        guard favorite.localImagePath?.isEmpty ?? true else { return }
+        if let localURL = favorite.resolvedLocalImageURL,
+           FileManager.default.fileExists(atPath: localURL.path) {
+            return
+        }
         let callback = onImageDataResolved
         DispatchQueue.global(qos: .utility).async {
             guard let imageData = image.jpegData(compressionQuality: 0.88) else { return }

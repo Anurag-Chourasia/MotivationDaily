@@ -291,6 +291,22 @@ final class CloudSyncedFavoritesRepository: FavoritesRepository, @unchecked Send
         } else {
             keepIDs = localIDs.union(remoteIDs)
         }
-        return keepIDs.sorted().compactMap { localByID[$0] ?? remoteByID[$0] }
+        return keepIDs.sorted().compactMap { id in
+            if let localItem = localByID[id] { return localItem }
+            guard let remoteItem = remoteByID[id] else { return nil }
+            return FavoriteQuote(
+                id: remoteItem.id,
+                text: remoteItem.text,
+                author: remoteItem.author,
+                source: remoteItem.source,
+                categoryKey: remoteItem.categoryKey,
+                imageURL: remoteItem.imageURL,
+                localImagePath: nil,
+                ratioRawValue: remoteItem.ratioRawValue,
+                imageWidth: remoteItem.imageWidth,
+                imageHeight: remoteItem.imageHeight,
+                savedDate: remoteItem.savedDate
+            )
+        }
     }
 }
