@@ -50,7 +50,8 @@ xcrun xcodebuild test -project MotivationDaily.xcodeproj -scheme MotivationDaily
     -only-testing:MotivationDailyTests/RiskBasedIsolationAndConcurrencyTests \
     -only-testing:MotivationDailyTests/IncidentRecoveryTests \
     -only-testing:MotivationDailyTests/AccessibilityJourneyTests \
-    -only-testing:MotivationDailyTests/LocalizationAndRTLJourneyTests
+    -only-testing:MotivationDailyTests/LocalizationAndRTLJourneyTests \
+    -only-testing:MotivationDailyTests/RoadmapFeaturesTests
 
 # 4. Verify code coverage against governance gates (85% Domain/Data, 80% ViewModels)
 echo "--> Verifying governance coverage gates..."
