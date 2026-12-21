@@ -41,8 +41,8 @@ final class CrossPlatformConsistencyUITests: UITestBase {
         waitForHittable(menuButton, timeout: 10)
         menuButton.tap()
 
-        let favoritesMenuItem = app.buttons["Favourites"]
-        if waitFor(favoritesMenuItem, timeout: 5) {
+        let favoritesMenuItem = app.collectionViews.buttons["Favourites"].firstMatch
+        if favoritesMenuItem.waitForExistence(timeout: 5) {
             favoritesMenuItem.tap()
             let doneButton = app.buttons["favorites.doneButton"]
             waitFor(doneButton, timeout: 15)
