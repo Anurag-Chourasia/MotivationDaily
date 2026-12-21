@@ -15,6 +15,7 @@
 		A06500000000000000000002 /* AppStubData resources in Resources */ = {isa = PBXBuildFile; fileRef = A06500000000000000000001 /* AppStubData resources */; };
 		B2C1A0010000000000000001 /* UITestBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C1A0010000000000000001 /* UITestBase.swift */; };
 		B2C1A0020000000000000001 /* HomeFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C1A0020000000000000001 /* HomeFlowTests.swift */; };
+		B2C1A0020000000000000009 /* CrossPlatformConsistencyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C1A0020000000000000009 /* CrossPlatformConsistencyUITests.swift */; };
 		B2C1A0030000000000000001 /* FavoritesFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C1A0030000000000000001 /* FavoritesFlowTests.swift */; };
 		B2C1A0040000000000000001 /* AboutFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C1A0040000000000000001 /* AboutFlowTests.swift */; };
 		B2C1A0050000000000000001 /* ShareDialogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C1A0050000000000000001 /* ShareDialogTests.swift */; };
@@ -61,6 +62,7 @@
 		C00000000000000000000002 /* Secrets.xcconfig.template */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig.template; sourceTree = "<group>"; };
 		F2C1A0010000000000000001 /* UITestBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestBase.swift; sourceTree = "<group>"; };
 		F2C1A0020000000000000001 /* HomeFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeFlowTests.swift; sourceTree = "<group>"; };
+		F2C1A0020000000000000009 /* CrossPlatformConsistencyUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrossPlatformConsistencyUITests.swift; sourceTree = "<group>"; };
 		F2C1A0030000000000000001 /* FavoritesFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesFlowTests.swift; sourceTree = "<group>"; };
 		F2C1A0040000000000000001 /* AboutFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutFlowTests.swift; sourceTree = "<group>"; };
 		F2C1A0050000000000000001 /* ShareDialogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareDialogTests.swift; sourceTree = "<group>"; };
@@ -200,6 +202,7 @@
 			children = (
 				F2C1A0010000000000000001 /* UITestBase.swift */,
 				F2C1A0020000000000000001 /* HomeFlowTests.swift */,
+				F2C1A0020000000000000009 /* CrossPlatformConsistencyUITests.swift */,
 				F2C1A0030000000000000001 /* FavoritesFlowTests.swift */,
 				F2C1A0040000000000000001 /* AboutFlowTests.swift */,
 				F2C1A0050000000000000001 /* ShareDialogTests.swift */,
@@ -450,6 +453,7 @@
 			files = (
 				B2C1A0010000000000000001 /* UITestBase.swift in Sources */,
 				B2C1A0020000000000000001 /* HomeFlowTests.swift in Sources */,
+				B2C1A0020000000000000009 /* CrossPlatformConsistencyUITests.swift in Sources */,
 				B2C1A0030000000000000001 /* FavoritesFlowTests.swift in Sources */,
 				B2C1A0040000000000000001 /* AboutFlowTests.swift in Sources */,
 				B2C1A0050000000000000001 /* ShareDialogTests.swift in Sources */,
