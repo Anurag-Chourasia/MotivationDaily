@@ -13,6 +13,7 @@ final class QuoteViewModel: ObservableObject {
     private let cacheFavoriteImageUseCase: CacheFavoriteImageUseCase
     private let removeFavoriteQuoteUseCase: RemoveFavoriteQuoteUseCase
     private let clearFavoritesUseCase: ClearFavoritesUseCase
+    private let syncFromCloudHandler: (@Sendable () async throws -> [FavoriteQuote])?
 
     init(
         fetchCategoriesUseCase: FetchCategoriesUseCase,
@@ -20,7 +21,8 @@ final class QuoteViewModel: ObservableObject {
         addFavoriteQuoteUseCase: AddFavoriteQuoteUseCase,
         cacheFavoriteImageUseCase: CacheFavoriteImageUseCase,
         removeFavoriteQuoteUseCase: RemoveFavoriteQuoteUseCase,
-        clearFavoritesUseCase: ClearFavoritesUseCase
+        clearFavoritesUseCase: ClearFavoritesUseCase,
+        syncFromCloudHandler: (@Sendable () async throws -> [FavoriteQuote])? = nil
     ) {
         self.fetchCategoriesUseCase = fetchCategoriesUseCase
         self.loadFavoritesUseCase = loadFavoritesUseCase
@@ -28,8 +30,16 @@ final class QuoteViewModel: ObservableObject {
         self.cacheFavoriteImageUseCase = cacheFavoriteImageUseCase
         self.removeFavoriteQuoteUseCase = removeFavoriteQuoteUseCase
         self.clearFavoritesUseCase = clearFavoritesUseCase
+        self.syncFromCloudHandler = syncFromCloudHandler
 
         loadFavorites()
+    }
+
+    func syncFavoritesFromCloud() async {
+        guard let syncFromCloudHandler else { return }
+        if let synced = try? await syncFromCloudHandler() {
+            favorites = synced
+        }
     }
 
     func fetchCategories() async throws -> [Category] {

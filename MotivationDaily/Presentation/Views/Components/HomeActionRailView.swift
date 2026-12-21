@@ -19,12 +19,14 @@ struct HomeActionRailView: View {
                     isSaved ? \.saved : \.favourites,
                     tint: isSaved ? \.red : \.white
                 )
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(.contentSaveButton)
 
             Button(action: onShare) {
                 SideActionIconView(\.share, \.share)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(.contentShareButton)
@@ -45,6 +47,7 @@ struct HomeActionRailView: View {
             }
         } label: {
             SideActionIconView(\.crop, label: selectedRatio.localizedTitle)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(.contentRatioButton)

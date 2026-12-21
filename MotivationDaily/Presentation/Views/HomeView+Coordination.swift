@@ -6,8 +6,13 @@ extension HomeView {
     func performInitialBootIfNeeded() async {
         guard !initialBootHasRun else { return }
         initialBootHasRun = true
+        Task { await quoteVM.syncFavoritesFromCloud() }
         pageVM.warmupCatalogue()
         await loadCategoriesIfNeeded()
+        guard !Task.isCancelled else {
+            initialBootHasRun = false
+            return
+        }
         withAnimation(.easeOut(duration: 0.2)) { bootPhase = .preparing }
         if !hasShownInitialConnectivityBanner {
             hasShownInitialConnectivityBanner = true
