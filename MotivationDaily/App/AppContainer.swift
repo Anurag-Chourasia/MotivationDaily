@@ -8,26 +8,6 @@ import AuthKitUI
 import AuthKitSupabase
 
 final class AppContainer {
-    private static let authBackendLock = NSLock()
-    private static var sharedActiveAuthBackend: (any AuthBackend)?
-
-    static func registerActiveAuthBackend(_ backend: any AuthBackend) {
-        authBackendLock.lock()
-        sharedActiveAuthBackend = backend
-        authBackendLock.unlock()
-    }
-
-    static func currentAccessToken(for ownerID: UUID) async -> String? {
-        authBackendLock.lock()
-        let backend = sharedActiveAuthBackend
-        authBackendLock.unlock()
-        guard let snapshot = try? await backend?.currentSessionSnapshot(),
-              snapshot.userID == ownerID else {
-            return nil
-        }
-        return snapshot.accessToken
-    }
-
     static let live = AppContainer()
     static func makeCurrent(
         arguments: [String] = ProcessInfo.processInfo.arguments,
@@ -65,16 +45,7 @@ final class AppContainer {
         imageLoader: (any ImageLoading)? = nil,
         authBackendFactory: @escaping AuthBackendFactory = SupabaseBackendFactory.make
     ) {
-        self.authBackendFactory = { config in
-            let rawBackend = authBackendFactory(config)
-            #if targetEnvironment(macCatalyst)
-            let resolved: any AuthBackend = MacCatalystOAuthAuthBackend(inner: rawBackend)
-            #else
-            let resolved = rawBackend
-            #endif
-            AppContainer.registerActiveAuthBackend(resolved)
-            return resolved
-        }
+        self.authBackendFactory = Self.wrapAuthBackendFactory(authBackendFactory)
         let session = APIService.makeSession()
         let imageCache = PersistentImageDataCache(
             memoryCapacityBytes: 80 * 1024 * 1024,
@@ -113,31 +84,10 @@ final class AppContainer {
         )
         self.widgetSnapshotStore = AppGroupWidgetSnapshotStore()
         self.notificationScheduler = DailyQuoteNotificationScheduler()
-        let baseFavoritesRepository = DefaultFavoritesRepository(
-            userDefaults: favoritesDefaults, ownerID: favoritesOwnerID, logger: logger
+        let (favoritesRepository, syncHandler) = Self.makeFavoritesRepository(
+            defaults: favoritesDefaults, ownerID: favoritesOwnerID, logger: logger
         )
-        let favoritesRepository: any FavoritesRepository
-        if let ownerID = favoritesOwnerID {
-            let bundle = Bundle.main
-            let cloudSync = SupabaseFavoriteQuoteCloudSync(
-                baseURLString: bundle.object(forInfoDictionaryKey: "SUPABASE_URL") as? String,
-                apiKey: bundle.object(forInfoDictionaryKey: "SUPABASE_PUBLISHABLE_KEY") as? String,
-                accessTokenProvider: { requestedOwner in
-                    await AppContainer.currentAccessToken(for: requestedOwner)
-                }
-            )
-            let syncedRepo = CloudSyncedFavoritesRepository(
-                local: baseFavoritesRepository,
-                ownerID: ownerID,
-                cloudSync: cloudSync,
-                defaults: favoritesDefaults
-            )
-            favoritesRepository = syncedRepo
-            self.favoritesCloudSyncHandler = { try await syncedRepo.syncFromCloud() }
-        } else {
-            favoritesRepository = baseFavoritesRepository
-            self.favoritesCloudSyncHandler = nil
-        }
+        self.favoritesCloudSyncHandler = syncHandler
 
         #if DEBUG
         if arguments.contains("-UITestMode") {

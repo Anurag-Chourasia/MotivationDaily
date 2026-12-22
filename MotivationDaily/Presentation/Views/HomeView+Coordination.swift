@@ -24,6 +24,15 @@ extension HomeView {
         loadCurrentCoordinate(forceFetch: false, minimumLoaderDuration: 0.35)
     }
 
+    func handleConnectivityChange(_ isConnected: Bool) {
+        guard hasShownInitialConnectivityBanner || bootPhase != .cold else { return }
+        updateConnectivityBanner(isConnected: isConnected, animated: true)
+        if isConnected {
+            if categories.isEmpty { Task { await loadCategoriesIfNeeded() } }
+            if pageVM.current == nil { loadCurrentCoordinate(forceFetch: true) }
+        }
+    }
+
     func loadCurrentCoordinate(
         forceFetch: Bool,
         quoteOverride: Quote? = nil,
