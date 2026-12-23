@@ -24,10 +24,12 @@ struct HomeFeedContainerView: View {
             ZStack {
                 feedCell(depth: activeDepth - 1, size: geo.size, insets: geo.safeAreaInsets)
                     .offset(y: scrollOffset - h)
+                    .allowsHitTesting(false)
                 feedCell(depth: activeDepth, size: geo.size, insets: geo.safeAreaInsets)
                     .offset(y: scrollOffset)
                 feedCell(depth: activeDepth + 1, size: geo.size, insets: geo.safeAreaInsets)
                     .offset(y: scrollOffset + h)
+                    .allowsHitTesting(false)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()

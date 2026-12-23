@@ -85,7 +85,10 @@ extension HomeView {
 
     func selectAccentTheme(_ theme: AccentTheme) { accentThemeRawValue = theme.rawValue }
     func shareContent(_ content: FeedPageViewModel.FeedPageContent) { sharingContent = content; showShareSheet = true }
-    func openFavorites() { showFavorites = true }
+    func openFavorites() {
+        showFavorites = true
+        Task { await quoteVM.syncFavoritesFromCloud() }
+    }
     func openAbout() { showAboutDeveloper = true }
     func requestDeleteAccount() { showDeleteAccountConfirmation = true }
 }
