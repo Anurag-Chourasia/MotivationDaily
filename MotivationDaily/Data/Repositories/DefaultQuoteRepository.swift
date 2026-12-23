@@ -5,18 +5,21 @@ final class DefaultQuoteRepository: QuoteRepository, @unchecked Sendable {
     private let quotableClient: QuotableClient
     private let adviceSlipClient: AdviceSlipClient
     private let mappingStore: CategoryMappingStore
+    private let diskCache: QuoteDiskCache
     private let fallbackQuotes: [CategoryKey?: [(text: String, author: String)]]
 
     init(
         zenClient: ZenQuotesClient,
         quotableClient: QuotableClient,
         adviceSlipClient: AdviceSlipClient,
-        mappingStore: CategoryMappingStore
+        mappingStore: CategoryMappingStore,
+        diskCache: QuoteDiskCache = .shared
     ) {
         self.zenClient = zenClient
         self.quotableClient = quotableClient
         self.adviceSlipClient = adviceSlipClient
         self.mappingStore = mappingStore
+        self.diskCache = diskCache
         self.fallbackQuotes = [
             nil: [
                 ("Small progress each day adds up to big results.", "Unknown"),
@@ -58,12 +61,12 @@ final class DefaultQuoteRepository: QuoteRepository, @unchecked Sendable {
                 source: .zenQuotes,
                 categoryKey: nil
             )
-            QuoteDiskCache.shared.save([quote])
+            diskCache.save([quote])
             return quote
         } catch {
             do {
                 let quote = try await fetchAdviceSlipQuote(categoryKey: nil)
-                QuoteDiskCache.shared.save([quote])
+                diskCache.save([quote])
                 return quote
             } catch {
                 return fallbackQuote(for: nil)
@@ -75,7 +78,7 @@ final class DefaultQuoteRepository: QuoteRepository, @unchecked Sendable {
         guard let mapping = mappingStore.mapping(for: key) else {
             do {
                 let quote = try await fetchAdviceSlipQuote(categoryKey: key)
-                QuoteDiskCache.shared.save([quote])
+                diskCache.save([quote])
                 return quote
             } catch {
                 return fallbackQuote(for: nil)
@@ -92,7 +95,7 @@ final class DefaultQuoteRepository: QuoteRepository, @unchecked Sendable {
                     source: .quotable,
                     categoryKey: key
                 )
-                QuoteDiskCache.shared.save([quote])
+                diskCache.save([quote])
                 return quote
             } catch {
                 // Fall through
@@ -101,7 +104,7 @@ final class DefaultQuoteRepository: QuoteRepository, @unchecked Sendable {
 
         do {
             let quote = try await fetchAdviceSlipQuote(categoryKey: key)
-            QuoteDiskCache.shared.save([quote])
+            diskCache.save([quote])
             return quote
         } catch {
             return fallbackQuote(for: key)
@@ -113,7 +116,7 @@ final class DefaultQuoteRepository: QuoteRepository, @unchecked Sendable {
     }
 
     private func fallbackQuote(for key: CategoryKey?) -> Quote {
-        if let cached = QuoteDiskCache.shared.load(category: key) {
+        if let cached = diskCache.load(category: key) {
             return cached
         }
         let quotes = fallbackQuotes[key] ?? fallbackQuotes[nil] ?? []
