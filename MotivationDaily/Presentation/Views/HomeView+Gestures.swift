@@ -4,7 +4,12 @@ import LocalizationKit
 
 extension HomeView {
     var feedSwipeGesture: some Gesture {
-        DragGesture(minimumDistance: 2)
+        #if targetEnvironment(macCatalyst)
+        let baseDrag = DragGesture(minimumDistance: 14)
+        #else
+        let baseDrag = DragGesture(minimumDistance: 2)
+        #endif
+        return baseDrag
             .onChanged { value in
                 guard !isActionRailInteraction(at: value.startLocation), !isHorizontallyDragging else { return }
                 if !isDragging {

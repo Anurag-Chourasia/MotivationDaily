@@ -16,6 +16,9 @@ final class HomeFlowTests: UITestBase {
 
         let copyButton = app.buttons["share.copyQuoteButton"]
         waitFor(copyButton, timeout: 15)
+        if !copyButton.isHittable {
+            app.scrollViews.element(boundBy: app.scrollViews.count - 1).swipeUp()
+        }
         waitForHittable(copyButton, timeout: 15)
         copyButton.tap()
 

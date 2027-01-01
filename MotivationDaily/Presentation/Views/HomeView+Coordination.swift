@@ -6,8 +6,13 @@ extension HomeView {
     func performInitialBootIfNeeded() async {
         guard !initialBootHasRun else { return }
         initialBootHasRun = true
+        Task { await quoteVM.syncFavoritesFromCloud() }
         pageVM.warmupCatalogue()
         await loadCategoriesIfNeeded()
+        guard !Task.isCancelled else {
+            initialBootHasRun = false
+            return
+        }
         withAnimation(.easeOut(duration: 0.2)) { bootPhase = .preparing }
         if !hasShownInitialConnectivityBanner {
             hasShownInitialConnectivityBanner = true
@@ -17,6 +22,15 @@ extension HomeView {
         targetDepth = activeDepth
         currentDepth = activeDepth
         loadCurrentCoordinate(forceFetch: false, minimumLoaderDuration: 0.35)
+    }
+
+    func handleConnectivityChange(_ isConnected: Bool) {
+        guard hasShownInitialConnectivityBanner || bootPhase != .cold else { return }
+        updateConnectivityBanner(isConnected: isConnected, animated: true)
+        if isConnected {
+            if categories.isEmpty { Task { await loadCategoriesIfNeeded() } }
+            if pageVM.current == nil { loadCurrentCoordinate(forceFetch: true) }
+        }
     }
 
     func loadCurrentCoordinate(

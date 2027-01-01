@@ -63,7 +63,7 @@ struct HomeView: View {
             ZStack {
                 Rectangle().fill(\.black).ignoresSafeArea()
                 if bootPhase != .cold {
-                    feedContainer.gesture(feedSwipeGesture).simultaneousGesture(horizontalSwipeGesture)
+                    feedContainer.simultaneousGesture(feedSwipeGesture).simultaneousGesture(horizontalSwipeGesture)
                 }
             }
             .onAppear { containerSize = proxy.size }
@@ -87,10 +87,7 @@ struct HomeView: View {
             presentAlert(title: String(\MotivationStrings.refreshFailed), message: msg)
             pageVM.refreshError = nil
         }
-        .onChange(of: networkMonitor.isConnected) { isConnected in
-            guard hasShownInitialConnectivityBanner || bootPhase != .cold else { return }
-            updateConnectivityBanner(isConnected: isConnected, animated: true)
-        }
+        .onChange(of: networkMonitor.isConnected) { handleConnectivityChange($0) }
         .onChange(of: activeDepth) { prewarmWindow(around: selectedCategory, depth: $0, ratio: selectedRatio) }
         .onDisappear { cleanupTasks() }.onOpenURL { dismissPresentedSheetsForSSOIfNeeded($0) }
         .safeAreaInset(edge: .top) {

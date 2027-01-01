@@ -34,6 +34,9 @@ final class AppContainer {
     let clearFavoritesUseCase: ClearFavoritesUseCase
     let prefetchFeedPageUseCase: PrefetchFeedPageUseCase
     let feedCatalogueStore: FeedCatalogueStore
+    let widgetSnapshotStore: any WidgetSnapshotStoring
+    let notificationScheduler: DailyQuoteNotificationScheduler
+    private let favoritesCloudSyncHandler: (@Sendable () async throws -> [FavoriteQuote])?
 
     init(
         arguments: [String] = ProcessInfo.processInfo.arguments,
@@ -42,7 +45,7 @@ final class AppContainer {
         imageLoader: (any ImageLoading)? = nil,
         authBackendFactory: @escaping AuthBackendFactory = SupabaseBackendFactory.make
     ) {
-        self.authBackendFactory = authBackendFactory
+        self.authBackendFactory = Self.wrapAuthBackendFactory(authBackendFactory)
         let session = APIService.makeSession()
         let imageCache = PersistentImageDataCache(
             memoryCapacityBytes: 80 * 1024 * 1024,
@@ -79,9 +82,12 @@ final class AppContainer {
         let wallpaperRepository = Self.makeWallpaperRepository(
             quoteRepository: quoteRepository, imageRepository: imageRepository, arguments: arguments
         )
-        let favoritesRepository = DefaultFavoritesRepository(
-            userDefaults: favoritesDefaults, ownerID: favoritesOwnerID, logger: logger
+        self.widgetSnapshotStore = AppGroupWidgetSnapshotStore()
+        self.notificationScheduler = DailyQuoteNotificationScheduler()
+        let (favoritesRepository, syncHandler) = Self.makeFavoritesRepository(
+            defaults: favoritesDefaults, ownerID: favoritesOwnerID, logger: logger
         )
+        self.favoritesCloudSyncHandler = syncHandler
 
         #if DEBUG
         if arguments.contains("-UITestMode") {
@@ -108,7 +114,8 @@ final class AppContainer {
         QuoteViewModel(
             fetchCategoriesUseCase: fetchCategoriesUseCase, loadFavoritesUseCase: loadFavoritesUseCase,
             addFavoriteQuoteUseCase: addFavoriteQuoteUseCase, cacheFavoriteImageUseCase: cacheFavoriteImageUseCase,
-            removeFavoriteQuoteUseCase: removeFavoriteQuoteUseCase, clearFavoritesUseCase: clearFavoritesUseCase
+            removeFavoriteQuoteUseCase: removeFavoriteQuoteUseCase, clearFavoritesUseCase: clearFavoritesUseCase,
+            syncFromCloudHandler: favoritesCloudSyncHandler
         )
     }
 

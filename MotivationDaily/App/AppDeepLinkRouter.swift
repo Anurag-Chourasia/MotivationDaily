@@ -6,6 +6,7 @@ enum AppDeepLinkAction: Equatable, Sendable {
     case callback(URL)
     case ssoAuthorize(URL)
     case bounceUnavailable(URL)
+    case quoteDetail(String)
     case ignored
 }
 
@@ -20,6 +21,9 @@ enum AppDeepLinkRouter {
                 return .ignored
             }
             return .callback(url)
+        }
+        if let quoteID = parseQuoteDeepLink(url) {
+            return .quoteDetail(quoteID)
         }
         guard let request = parseIncomingSSORequest(url) else {
             return .ignored
@@ -46,6 +50,7 @@ enum AppDeepLinkRouter {
         pendingCallbackURL: Binding<URL?>,
         pendingSSORequestURL: Binding<URL?>,
         configuration: AppAuthConfiguration? = .fromBundle(),
+        onQuoteDeepLink: ((String) -> Void)? = nil,
         openURL: (URL) -> Void
     ) {
         let wasAuthGateMounted = authenticationEnabled.wrappedValue && !showingLaunchSettings.wrappedValue
@@ -70,6 +75,9 @@ enum AppDeepLinkRouter {
             showingSettingsSheet.wrappedValue = false
         case .bounceUnavailable(let fallbackURL):
             openURL(fallbackURL)
+        case .quoteDetail(let quoteID):
+            showingSettingsSheet.wrappedValue = false
+            onQuoteDeepLink?(quoteID)
         case .ignored:
             break
         }
@@ -132,5 +140,26 @@ enum AppDeepLinkRouter {
             URLQueryItem(name: "source", value: EcosystemAppID.motivationDaily.rawValue)
         ]
         return components?.url
+    }
+
+    static func parseQuoteDeepLink(_ url: URL) -> String? {
+        guard url.scheme?.lowercased() == EcosystemAppID.motivationDaily.scheme.lowercased(),
+              url.host?.lowercased() == "quote" else {
+            return nil
+        }
+        let segments = url.pathComponents.filter { $0 != "/" && !$0.isEmpty }
+        guard segments.count == 1, let rawID = segments.first else { return nil }
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
+        guard rawID.unicodeScalars.allSatisfy({ allowed.contains($0) }) else { return nil }
+        return rawID
+    }
+
+    static func quoteURL(forQuoteID quoteID: String) -> URL? {
+        let trimmed = quoteID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
+        guard !trimmed.isEmpty, trimmed.unicodeScalars.allSatisfy({ allowed.contains($0) }) else {
+            return nil
+        }
+        return URL(string: "\(EcosystemAppID.motivationDaily.scheme)://quote/\(trimmed)")
     }
 }
